@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Garbage Image Classifier</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; background: #f2f5f9; color: #1c2733; }
+    h1 { color: #1f4a78; margin-bottom: 0.25rem; }
+    .hero { margin-bottom: 1rem; }
+    .hero p { margin: 0.3rem 0 1rem; color: #4b5f73; }
+    .card { background: white; border-radius: 16px; box-shadow: 0 14px 35px rgba(35, 54, 84, 0.08); padding: 1.5rem; }
+    form { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+    input[type=file] { padding: 0.8rem; border-radius: 10px; border: 1px solid #d0d7e0; background: #f8fafc; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    button { padding: 0.85rem 1.25rem; background: #1f4a78; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    button:hover { background: #16355a; }
+    .preview-area { display: none; border-radius: 14px; overflow: hidden; border: 1px solid #d0d7e0; margin-top: 1rem; }
+    .preview-area img { width: 100%; display: block; }
+    .result, .message { padding: 1.2rem 1.4rem; border-radius: 14px; background: #ffffff; border: 1px solid #d7e0eb; margin-top: 1rem; }
+    .result strong, .message strong { display: block; margin-bottom: 0.55rem; color: #1f4a78; }
+    .detail-list { margin: 0.5rem 0 0; padding-left: 1.3rem; color: #334155; }
+    .pill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.85rem; border-radius: 999px; background: #e7f1ff; color: #1f4a78; font-size: 0.95rem; font-weight: 600; }
+    .pill.good { background: #e6f5ea; color: #1f5f35; }
+    .pill.bad { background: #fde7e7; color: #9f2a2b; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>Garbage Image Classifier</h1>
+    <p>Upload a photo and get a quick class prediction with recyclability and confidence.</p>
+  </div>
+  <div class="card">
+  <form method="post" enctype="multipart/form-data">
+    <input id="imageInput" name="image" type="file" accept="image/*" required>
+    <div class="actions">
+      <button type="button" id="previewButton">Preview Image</button>
+      <button type="submit">Classify Image</button>
+    </div>
+    <div class="preview-area" id="previewArea">
+      <img id="previewImage" alt="Image preview" src="" />
+    </div>
+  </form>
+
+  {% if message %}
+  <div class="message">
+    <strong>Notice</strong>
+    <p>{{ message }}</p>
+  </div>
+  {% endif %}
+
+  {% if prediction %}
+  <div class="result">
+    <strong>Prediction results</strong>
+    <p><span class="pill">Class: {{ prediction }}</span></p>
+    {% if recyclable is not none %}
+    <p>
+      <span class="pill {{ 'good' if recyclable else 'bad' }}">
+        {{ 'Recyclable' if recyclable else 'Not recyclable' }}
+      </span>
+      <span class="pill">Confidence: {{ confidence }}</span>
+    </p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <script>
+    const input = document.getElementById('imageInput');
+    const previewButton = document.getElementById('previewButton');
+    const previewArea = document.getElementById('previewArea');
+    const previewImage = document.getElementById('previewImage');
+
+    previewButton.addEventListener('click', () => {
+      if (!input.files || !input.files[0]) {
+        previewArea.style.display = 'none';
+        previewImage.src = '';
+        return;
+      }
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        previewImage.src = event.target.result;
+        previewArea.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+</body>
+</html>
